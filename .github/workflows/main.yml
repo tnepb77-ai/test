@@ -1,0 +1,25 @@
+name: LINE Messaging API Notification
+
+# 設定觸發時機：當 main 分支有新的 Push 時
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send LINE Message
+        # 使用 curl 發送請求，並引用您剛剛設定的 Secrets
+        run: |
+          curl -v -X POST https://api.line.me/v2/bot/message/push \
+          -H 'Content-Type: application/json' \
+          -H "Authorization: Bearer ${{ secrets.LINE_CHANNEL_TOKEN }}" \
+          -d "{
+                \"to\": \"${{ secrets.LINE_USER_ID }}\",
+                \"messages\":[{
+                    \"type\":\"text\",
+                    \"text\":\"📢 環保局專案更新通知！\n\n👤 提交者：${{ github.actor }}\n📝 內容：${{ github.event.head_commit.message }}\n🔗 連結：https://github.com/${{ github.repository }}\"
+                }]
+              }"
